@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bericopat Ventures - Wholesale Soft Drinks</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/poppins@latest/latin-400-normal.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/poppins@latest/latin-600-normal.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/poppins@latest/latin-700-normal.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { poppins: ['Poppins', 'sans-serif'] },
+                    colors: {
+                        brand: { 50:'#f0fdf4',100:'#dcfce7',200:'#bbf7d0',300:'#86efac',400:'#4ade80',500:'#22c55e',600:'#16a34a',700:'#15803d',800:'#166534',900:'#14532d' },
+                        accent: { 400:'#fb923c',500:'#f97316',600:'#ea580c' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'Poppins', sans-serif; scroll-behavior: smooth; }
+        .hero-gradient { background: linear-gradient(135deg, #14532d 0%, #166534 30%, #15803d 60%, #16a34a 100%); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+        .modal-overlay { backdrop-filter: blur(4px); }
+        .badge-bounce { animation: bounce 0.3s ease; }
+        @keyframes bounce { 0%,100%{transform:scale(1)} 50%{transform:scale(1.3)} }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+        .fade-in { animation: fadeIn 0.6s ease forwards; }
+        .product-visual { height: 220px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+        .product-img { max-height: 180px; max-width: 80%; object-fit: contain; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.2)); transition: transform 0.4s ease; z-index: 2; }
+        .card-hover:hover .product-img { transform: scale(1.12) rotate(-2deg); }
+        .product-img-fallback { font-size: 5rem; z-index: 2; }
+        .product-visual .bubbles { position: absolute; width: 100%; height: 100%; }
+        .product-visual .bubble { position: absolute; background: rgba(255,255,255,0.25); border-radius: 50%; animation: rise 3s infinite ease-in; }
+        @keyframes rise { 0% { transform: translateY(100%) scale(0.5); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(-100%) scale(1); opacity: 0; } }
+        .nav-scrolled { background: rgba(255,255,255,0.98) !important; box-shadow: 0 2px 20px rgba(0,0,0,0.1); }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,0.2); }
+        .quantity-btn { transition: all 0.15s ease; }
+        .quantity-btn:active { transform: scale(0.9); }
+        .brand-label { font-weight: 700; letter-spacing: -0.5px; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 w-full z-50 bg-white/95 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 md:h-20">
+                <a href="#" class="flex items-center gap-2">
+                    <div class="w-10 h-10 bg-brand-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-wine-bottle text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-bold text-brand-800">Bericopat</span>
+                        <span class="text-xs text-brand-600 block -mt-1">VENTURES</span>
+                    </div>
+                </a>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#home" class="text-gray-700 hover:text-brand-600 transition font-medium">Home</a>
+                    <a href="#products" class="text-gray-700 hover:text-brand-600 transition font-medium">Products</a>
+                    <a href="#about" class="text-gray-700 hover:text-brand-600 transition font-medium">About</a>
+                    <a href="#contact" class="text-gray-700 hover:text-brand-600 transition font-medium">Contact</a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleCart()" class="relative p-2 text-gray-700 hover:text-brand-600 transition">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span id="cart-badge" class="hidden absolute -top-1 -right-1 bg-accent-500 text-white text-xs w-5 h-5 rounded-full items-center justify-center font-bold">0</span>
+                    </button>
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2 text-gray-700">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+            <div class="px-4 py-3 space-y-2">
+                <a href="#home" onclick="toggleMobileMenu()" class="block py-2 text-gray-700 hover:text-brand-600">Home</a>
+                <a href="#products" onclick="toggleMobileMenu()" class="block py-2 text-gray-700 hover:text-brand-600">Products</a>
+                <a href="#about" onclick="toggleMobileMenu()" class="block py-2 text-gray-700 hover:text-brand-600">About</a>
+                <a href="#contact" onclick="toggleMobileMenu()" class="block py-2 text-gray-700 hover:text-brand-600">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-gradient min-h-screen flex items-center relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10">
+            <div class="absolute top-20 left-10 w-72 h-72 bg-white rounded-full blur-3xl"></div>
+            <div class="absolute bottom-20 right-10 w-96 h-96 bg-brand-300 rounded-full blur-3xl"></div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative z-10">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="fade-in">
+                    <span class="inline-block bg-white/20 text-white px-4 py-1.5 rounded-full text-sm font-medium mb-6">
+                        🥤 Top Wholesale Soft Drink Supplier
+                    </span>
+                    <h1 class="text-4xl md:text-6xl font-bold text-white leading-tight mb-6">
+                        Refreshing Drinks,<br>
+                        <span class="text-brand-200">Wholesale Prices</span>
+                    </h1>
+                    <p class="text-lg text-green-100 mb-8 max-w-lg">
+                        Your trusted partner for quality soft drinks at unbeatable wholesale prices. Order online for pickup or delivery — we've got you covered!
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#products" class="bg-white text-brand-700 px-8 py-3.5 rounded-xl font-semibold hover:bg-brand-50 transition shadow-lg hover:shadow-xl">
+                            <i class="fas fa-shopping-bag mr-2"></i>Order Now
+                        </a>
+                        <a href="#about" class="border-2 border-white/40 text-white px-8 py-3.5 rounded-xl font-semibold hover:bg-white/10 transition">
+                            Learn More
+                        </a>
+                    </div>
+                    <div class="flex gap-8 mt-10">
+                        <div><span class="text-3xl font-bold text-white">⭐</span><p class="text-green-200 text-sm">High Customer Satisfaction</p></div>
+                        <div><span class="text-3xl font-bold text-white">12+</span><p class="text-green-200 text-sm">Drinks Brands</p></div>
+                        <div><span class="text-3xl font-bold text-white">24/7</span><p class="text-green-200 text-sm">Support</p></div>
+                    </div>
+                </div>
+                <div class="hidden md:flex justify-center">
+                    <div class="relative">
+                        <div class="w-80 h-80 bg-white/10 rounded-full flex items-center justify-center backdrop-blur-sm border border-white/20">
+                            <div class="text-center">
+                                <div class="text-8xl mb-2">🥤</div>
+                                <p class="text-white font-semibold text-lg">Fresh & Cold</p>
+                                <p class="text-green-200 text-sm">Best Quality Drinks</p>
+                            </div>
+                        </div>
+                        <div class="absolute -top-4 -right-4 bg-accent-500 text-white px-4 py-2 rounded-xl font-bold shadow-lg animate-bounce">
+                            Save 30%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Bar -->
+    <section class="bg-white py-8 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                <div class="flex flex-col items-center gap-2">
+                    <i class="fas fa-truck text-brand-600 text-2xl"></i>
+                    <span class="font-semibold text-sm">Fast Delivery</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                    <i class="fas fa-tags text-brand-600 text-2xl"></i>
+                    <span class="font-semibold text-sm">Best Prices</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                    <i class="fas fa-boxes-stacked text-brand-600 text-2xl"></i>
+                    <span class="font-semibold text-sm">Bulk Orders</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                    <i class="fas fa-headset text-brand-600 text-2xl"></i>
+                    <span class="font-semibold text-sm">24/7 Support</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="products" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-14">
+                <span class="text-brand-600 font-semibold text-sm uppercase tracking-wider">Our Products</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2">Popular Soft Drinks</h2>
+                <p class="text-gray-500 mt-3 max-w-xl mx-auto">Choose from our wide selection of premium soft drinks available at wholesale prices. Minimum order: 1 carton.</p>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8" id="products-grid"></div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <div>
+                    <div class="bg-brand-600 rounded-3xl p-10 text-white relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -mr-20 -mt-20"></div>
+                        <div class="relative z-10">
+                            <div class="text-6xl mb-4">🏪</div>
+                            <h3 class="text-2xl font-bold mb-2">Since 2010</h3>
+                            <p class="text-green-100">Serving communities with quality beverages for over a decade.</p>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <span class="text-brand-600 font-semibold text-sm uppercase tracking-wider">About Us</span>
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2 mb-6">Your Trusted Wholesale Partner</h2>
+                    <p class="text-gray-600 mb-4 leading-relaxed">
+                        Bericopat Ventures is a leading soft drink wholesale business dedicated to providing high-quality beverages at competitive prices. We serve retailers, event planners, restaurants, and businesses of all sizes.
+                    </p>
+                    <p class="text-gray-600 mb-6 leading-relaxed">
+                        Our mission is simple — make quality soft drinks accessible to everyone at wholesale prices. With our easy online ordering system, you can place orders for pickup or delivery right from the comfort of your home or business.
+                    </p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="flex items-center gap-3"><i class="fas fa-check-circle text-brand-500"></i><span class="text-sm font-medium">Quality Guaranteed</span></div>
+                        <div class="flex items-center gap-3"><i class="fas fa-check-circle text-brand-500"></i><span class="text-sm font-medium">Competitive Pricing</span></div>
+                        <div class="flex items-center gap-3"><i class="fas fa-check-circle text-brand-500"></i><span class="text-sm font-medium">Fast Delivery</span></div>
+                        <div class="flex items-center gap-3"><i class="fas fa-check-circle text-brand-500"></i><span class="text-sm font-medium">Bulk Discounts</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-14">
+                <span class="text-brand-600 font-semibold text-sm uppercase tracking-wider">Get In Touch</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2">Contact Us</h2>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+                <div class="bg-white rounded-2xl p-8 text-center card-hover shadow-sm">
+                    <div class="w-14 h-14 bg-brand-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-phone text-brand-600 text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">Call Us</h3>
+                    <p class="text-gray-500 text-sm">+234 803 550 2740</p>
+                    <p class="text-gray-500 text-sm">+234 901 496 3510</p>
+                </div>
+                <div class="bg-white rounded-2xl p-8 text-center card-hover shadow-sm">
+                    <div class="w-14 h-14 bg-brand-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-envelope text-brand-600 text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">Email Us</h3>
+                    <p class="text-gray-500 text-sm">info@bericopat.com</p>
+                    <p class="text-gray-500 text-sm">orders@bericopat.com</p>
+                </div>
+                <div class="bg-white rounded-2xl p-8 text-center card-hover shadow-sm">
+                    <div class="w-14 h-14 bg-brand-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-location-dot text-brand-600 text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">Visit Us</h3>
+                    <p class="text-gray-500 text-sm">Beside De Arizona Filling Station,</p>
+                    <p class="text-gray-500 text-sm">Apajo Junction, Port Harcourt,</p>
+                    <p class="text-gray-500 text-sm">Rivers State</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8 mb-12">
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-10 h-10 bg-brand-600 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-wine-bottle text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <span class="text-xl font-bold">Bericopat</span>
+                            <span class="text-xs text-brand-400 block -mt-1">VENTURES</span>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 max-w-sm text-sm leading-relaxed">Your trusted wholesale partner for quality soft drinks. We deliver freshness and value to businesses across the region.</p>
+                    <div class="flex gap-3 mt-5">
+                        <a href="#" class="w-9 h-9 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-brand-600 transition"><i class="fab fa-facebook-f text-sm"></i></a>
+                        <a href="#" class="w-9 h-9 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-brand-600 transition"><i class="fab fa-instagram text-sm"></i></a>
+                        <a href="#" class="w-9 h-9 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-brand-600 transition"><i class="fab fa-twitter text-sm"></i></a>
+                        <a href="#" class="w-9 h-9 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-brand-600 transition"><i class="fab fa-whatsapp text-sm"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#home" class="hover:text-brand-400 transition">Home</a></li>
+                        <li><a href="#products" class="hover:text-brand-400 transition">Products</a></li>
+                        <li><a href="#about" class="hover:text-brand-400 transition">About Us</a></li>
+                        <li><a href="#contact" class="hover:text-brand-400 transition">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Business Hours</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li>Mon - Fri: 8AM - 7PM</li>
+                        <li>Saturday: 8AM - 5PM</li>
+                        <li>Sunday: Only Booked</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 text-center text-sm text-gray-500">
+                <p>&copy; 2026 Bericopat Ventures. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black/50 z-50 hidden modal-overlay" onclick="toggleCart()"></div>
+    <div id="cart-sidebar" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 transform translate-x-full transition-transform duration-300 shadow-2xl flex flex-col">
+        <div class="p-6 border-b flex justify-between items-center">
+            <h2 class="text-xl font-bold"><i class="fas fa-shopping-cart text-brand-600 mr-2"></i>Your Cart</h2>
+            <button onclick="toggleCart()" class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6">
+            <div id="empty-cart" class="text-center py-16">
+                <div class="text-6xl mb-4">🛒</div>
+                <p class="text-gray-400 font-medium">Your cart is empty</p>
+                <p class="text-gray-300 text-sm mt-1">Add some refreshing drinks!</p>
+            </div>
+        </div>
+        <div id="cart-footer" class="hidden border-t p-6 bg-gray-50">
+            <div class="flex justify-between mb-2 text-sm text-gray-500">
+                <span>Subtotal</span>
+                <span id="subtotal">₦0</span>
+            </div>
+            <div class="flex justify-between mb-4 text-lg font-bold">
+                <span>Total</span>
+                <span id="cart-total" class="text-brand-700">₦0</span>
+            </div>
+            <button onclick="openCheckout()" class="w-full bg-brand-600 text-white py-3.5 rounded-xl font-semibold hover:bg-brand-700 transition shadow-lg">
+                Proceed to Checkout <i class="fas fa-arrow-right ml-2"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkout-modal" class="fixed inset-0 bg-black/50 z-50 hidden modal-overlay flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl" onclick="event.stopPropagation()">
+            <div class="p-6 border-b flex justify-between items-center">
+                <h2 class="text-xl font-bold"><i class="fas fa-receipt text-brand-600 mr-2"></i>Checkout</h2>
+                <button onclick="closeCheckout()" class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="checkout-form" class="p-6 space-y-5" onsubmit="submitOrder(event)">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Full Name *</label>
+                    <input type="text" id="cust-name" required class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm" placeholder="Enter your full name">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Phone Number *</label>
+                    <input type="tel" id="cust-phone" required class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm" placeholder="Enter your phone number">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Email</label>
+                    <input type="email" id="cust-email" class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm" placeholder="Enter your email (optional)">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-3">Order Method *</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="border-2 rounded-xl p-4 cursor-pointer text-center transition hover:border-brand-400 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+                            <input type="radio" name="order-method" value="pickup" class="hidden" checked onchange="toggleDeliveryFields()">
+                            <i class="fas fa-store text-brand-600 text-2xl mb-2 block"></i>
+                            <span class="font-semibold text-sm">Pickup</span>
+                            <p class="text-xs text-gray-400 mt-1">Free</p>
+                        </label>
+                        <label class="border-2 rounded-xl p-4 cursor-pointer text-center transition hover:border-brand-400 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+                            <input type="radio" name="order-method" value="delivery" class="hidden" onchange="toggleDeliveryFields()">
+                            <i class="fas fa-truck text-accent-500 text-2xl mb-2 block"></i>
+                            <span class="font-semibold text-sm">Delivery</span>
+                            <p class="text-xs text-gray-400 mt-1">₦1,500 fee</p>
+                        </label>
+                    </div>
+                </div>
+                <div id="delivery-fields" class="hidden space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">Delivery Address *</label>
+                        <textarea id="cust-address" rows="2" class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm" placeholder="Enter your delivery address"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">Preferred Time</label>
+                        <input type="time" id="delivery-time" class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Payment Method *</label>
+                    <select id="payment-method" required class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm bg-white">
+                        <option value="">Select payment method</option>
+                        <option value="cash-pickup">Cash on Pickup</option>
+                        <option value="cash-delivery">Cash on Delivery</option>
+                        <option value="transfer">Bank Transfer</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Special Notes</label>
+                    <textarea id="order-notes" rows="2" class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm" placeholder="Any special instructions (optional)"></textarea>
+                </div>
+                <div class="bg-gray-50 rounded-xl p-4">
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="text-gray-500">Items</span>
+                        <span id="checkout-items-total">₦0</span>
+                    </div>
+                    <div id="delivery-fee-row" class="hidden flex justify-between text-sm mb-1">
+                        <span class="text-gray-500">Delivery Fee</span>
+                        <span>₦1,500</span>
+                    </div>
+                    <div class="border-t pt-2 mt-2 flex justify-between font-bold text-lg">
+                        <span>Total</span>
+                        <span id="checkout-total" class="text-brand-700">₦0</span>
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-brand-600 text-white py-3.5 rounded-xl font-semibold hover:bg-brand-700 transition shadow-lg text-lg">
+                    <i class="fas fa-check-circle mr-2"></i>Place Order
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="fixed inset-0 bg-black/50 z-50 hidden modal-overlay flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-8 text-center shadow-2xl">
+            <div class="w-20 h-20 bg-brand-100 rounded-full flex items-center justify-center mx-auto mb-5">
+                <i class="fas fa-check text-brand-600 text-3xl"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-900 mb-2">Order Placed!</h2>
+            <p class="text-gray-500 mb-2">Thank you for your order.</p>
+            <p class="text-sm text-gray-400 mb-6">Your order ID is <span id="order-id" class="font-bold text-brand-600"></span>. We'll contact you shortly to confirm.</p>
+            <button onclick="closeSuccess()" class="bg-brand-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-brand-700 transition">
+                Done
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 👇 REPLACE THE IMAGE PATHS BELOW WITH YOUR OWN IMAGE FILES
+        //    Example: "images/coca-cola.png" or "assets/pepsi.jpg"
+        //    You can also use URLs from the internet.
+        // ============================================================
+        const products = [
+            { id: 1, name: "Coca-Cola", category: "Soft Drink", price: 5500, unit: "Carton (24 × 35cl)", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeycuUBuaEEK3kKFMEtGn2P6RE50HY8jsI0NeKy9vEwQ&s=10", bg: "bg-gradient-to-br from-red-500 to-red-700", accent: "#dc2626" },
+            { id:2,  name:"Pepsi",         category:"Soft Drink",          price:5200, unit:"Carton (24 × 35cl)", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWaOcRgsG7e6_MNEydpGYTpe40BfChsDKj1utEwy2A-A&s=10", bg:"bg-gradient-to-br from-blue-500 to-blue-700",   accent:"#2563eb" },
+            { id:3,  name:"Fanta",         category:"Soft Drink",        price:5000, unit:"Carton (24 × 35cl)", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQcjJcofTvZChInJV4w0c0oQSpkkaLirE44IIgSKmCwHQ&s", bg:"bg-gradient-to-br from-orange-400 to-orange-600",accent:"#ea580c" },
+            { id:4,  name:"Sprite",        category:"Soft Drink",    price:5000, unit:"Carton (24 × 35cl)", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTF_09Un04sro-Brbbf-JcRp2BMPLJ52DywVJG0p41ndg&s=10", bg:"bg-gradient-to-br from-green-400 to-green-600", accent:"#16a34a" },
+            { id:5,  name:"Bigi Cola",     category:"Soft Drinka",          price:4000, unit:"Carton (24 × 50cl)", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSuP4SE5a3AeihvnV1xb1gwCY4Jwy8s6KTzPMx43pQHVg&s=10", bg:"bg-gradient-to-br from-red-600 to-red-800",     accent:"#b91c1c" },
+            { id:6,  name:"La Casera",     category:"Soft Drink",     price:4500, unit:"Carton (24 × 50cl)", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR3KI4PYxm_LszjBY7LIJYKOtxRp_kRO1zAxaCzWnYAJw&s=10", bg:"bg-gradient-to-br from-yellow-400 to-lime-500", accent:"#ca8a04" },
+            { id:7,  name:"Schweppes",     category:"Energy Drinr",   price:6000, unit:"Carton (24 × 33cl)", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRtbCJ8SGCCZCD5TD0PhRWcej4PizIGOMZkfZzPr3nK2w&s=10", bg:"bg-gradient-to-br from-yellow-300 to-yellow-500",accent:"#eab308" },
+            { id:8,  name:"Fearless",      category:"Energy Drina",          price:4000, unit:"Carton (24 × 50cl)", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsZbgDqb4mEe9ivZ6GJMzMRWlkFLrOYrUBPniv99lvPA&s=10", bg:"bg-gradient-to-br from-red-700 to-red-900",     accent:"#991b1b" },
+            { id:9, name:"Predator",      category:"Energy Drink",  price:4800, unit:"Carton (24 × 25cl)", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSt5i1DWdNuCUvN_DAZD8WfOO9cyd8gxIX-gLr_fu7JBg&s=10", bg:"bg-gradient-to-br from-gray-800 to-gray-950",   accent:"#1f2937" },
+            { id:10, name:"Supa Komando",  category:"Energy Drink",    price:3800, unit:"Carton (24 × 50cl)", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ1QyahhXq0y_lnwrjYknf8u88580LaDYZYAHfhO-Wm_g&s=10", bg:"bg-gradient-to-br from-amber-700 to-amber-900", accent:"#92400e" },
+        ];
+
+        let cart = [];
+
+        // Render Products with image + fallback emoji
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = products.map(p => `
+                <div class="bg-white rounded-2xl overflow-hidden card-hover shadow-sm">
+                    <div class="${p.bg} product-visual">
+                        <div class="bubbles">
+                            <div class="bubble" style="width:12px;height:12px;left:20%;animation-delay:0s;"></div>
+                            <div class="bubble" style="width:8px;height:8px;left:50%;animation-delay:1s;"></div>
+                            <div class="bubble" style="width:10px;height:10px;left:75%;animation-delay:2s;"></div>
+                            <div class="bubble" style="width:6px;height:6px;left:35%;animation-delay:0.5s;"></div>
+                        </div>
+                        <span class="absolute top-3 left-3 bg-white/90 text-xs font-semibold px-2.5 py-1 rounded-full z-10 shadow-sm">${p.category}</span>
+                        <img src="${p.img}" alt="${p.name}" class="product-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+                        <div class="product-img-fallback" style="display:none;">${p.emoji}</div>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold text-lg text-gray-900 brand-label">${p.name}</h3>
+                        <p class="text-gray-400 text-sm mt-0.5">${p.unit}</p>
+                        <div class="flex items-center justify-between mt-4">
+                            <span class="text-xl font-bold" style="color:${p.accent}">₦${p.price.toLocaleString()}</span>
+                            <button onclick="addToCart(${p.id})" class="bg-brand-600 text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-brand-700 transition active:scale-95">
+                                <i class="fas fa-plus mr-1"></i> Add
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const existing = cart.find(c => c.id === id);
+            if (existing) { existing.qty++; } else { cart.push({ ...product, qty: 1 }); }
+            updateCart();
+            showToast(`${product.name} added to cart!`);
+        }
+
+        function removeFromCart(id) { cart = cart.filter(c => c.id !== id); updateCart(); }
+
+        function changeQty(id, delta) {
+            const item = cart.find(c => c.id === id);
+            if (item) {
+                item.qty += delta;
+                if (item.qty <= 0) { removeFromCart(id); return; }
+            }
+            updateCart();
+        }
+
+        function updateCart() {
+            const badge = document.getElementById('cart-badge');
+            const totalItems = cart.reduce((s, c) => s + c.qty, 0);
+            if (totalItems > 0) {
+                badge.classList.remove('hidden');
+                badge.classList.add('flex');
+                badge.textContent = totalItems;
+                badge.classList.add('badge-bounce');
+                setTimeout(() => badge.classList.remove('badge-bounce'), 300);
+            } else {
+                badge.classList.add('hidden');
+                badge.classList.remove('flex');
+            }
+
+            const cartItemsEl = document.getElementById('cart-items');
+            const cartFooter = document.getElementById('cart-footer');
+
+            if (cart.length === 0) {
+                cartItemsEl.innerHTML = `<div class="text-center py-16"><div class="text-6xl mb-4">🛒</div><p class="text-gray-400 font-medium">Your cart is empty</p><p class="text-gray-300 text-sm mt-1">Add some refreshing drinks!</p></div>`;
+                cartFooter.classList.add('hidden');
+                return;
+            }
+
+            cartFooter.classList.remove('hidden');
+            const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+            document.getElementById('subtotal').textContent = `₦${total.toLocaleString()}`;
+            document.getElementById('cart-total').textContent = `₦${total.toLocaleString()}`;
+
+            cartItemsEl.innerHTML = cart.map(item => `
+                <div class="flex items-center gap-4 mb-4 pb-4 border-b last:border-0">
+                    <div class="${item.bg} w-16 h-16 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden">
+                        <img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover" onerror="this.outerHTML='<div class=\\'text-3xl\\'>${item.emoji}</div>';">
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-semibold text-sm truncate">${item.name}</h4>
+                        <p class="font-bold text-sm" style="color:${item.accent}">₦${item.price.toLocaleString()}</p>
+                        <div class="flex items-center gap-2 mt-1.5">
+                            <button onclick="changeQty(${item.id},-1)" class="quantity-btn w-7 h-7 bg-gray-100 rounded-lg flex items-center justify-center hover:bg-gray-200 text-sm font-bold">−</button>
+                            <span class="text-sm font-semibold w-6 text-center">${item.qty}</span>
+                            <button onclick="changeQty(${item.id},1)" class="quantity-btn w-7 h-7 bg-gray-100 rounded-lg flex items-center justify-center hover:bg-gray-200 text-sm font-bold">+</button>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-bold text-sm">₦${(item.price * item.qty).toLocaleString()}</p>
+                        <button onclick="removeFromCart(${item.id})" class="text-red-400 hover:text-red-600 text-xs mt-1"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleCart() {
+            document.getElementById('cart-sidebar').classList.toggle('translate-x-full');
+            document.getElementById('cart-overlay').classList.toggle('hidden');
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        function openCheckout() {
+            if (cart.length === 0) return;
+            toggleCart();
+            setTimeout(() => {
+                document.getElementById('checkout-modal').classList.remove('hidden');
+                updateCheckoutTotal();
+            }, 300);
+        }
+
+        function closeCheckout() { document.getElementById('checkout-modal').classList.add('hidden'); }
+
+        function toggleDeliveryFields() {
+            const method = document.querySelector('input[name="order-method"]:checked').value;
+            const fields = document.getElementById('delivery-fields');
+            const feeRow = document.getElementById('delivery-fee-row');
+            if (method === 'delivery') {
+                fields.classList.remove('hidden');
+                feeRow.classList.remove('hidden');
+                feeRow.classList.add('flex');
+            } else {
+                fields.classList.add('hidden');
+                feeRow.classList.add('hidden');
+                feeRow.classList.remove('flex');
+            }
+            updateCheckoutTotal();
+        }
+
+        function updateCheckoutTotal() {
+            const itemsTotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+            const method = document.querySelector('input[name="order-method"]:checked');
+            const deliveryFee = method && method.value === 'delivery' ? 1500 : 0;
+            document.getElementById('checkout-items-total').textContent = `₦${itemsTotal.toLocaleString()}`;
+            document.getElementById('checkout-total').textContent = `₦${(itemsTotal + deliveryFee).toLocaleString()}`;
+        }
+
+        function submitOrder(e) {
+            e.preventDefault();
+            const method = document.querySelector('input[name="order-method"]:checked').value;
+            if (method === 'delivery') {
+                const address = document.getElementById('cust-address').value.trim();
+                if (!address) { alert('Please enter a delivery address.'); return; }
+            }
+            const orderId = 'BV-' + Date.now().toString().slice(-6);
+            document.getElementById('order-id').textContent = orderId;
+            closeCheckout();
+            document.getElementById('success-modal').classList.remove('hidden');
+            cart = [];
+            updateCart();
+            document.getElementById('checkout-form').reset();
+            toggleDeliveryFields();
+        }
+
+        function closeSuccess() { document.getElementById('success-modal').classList.add('hidden'); }
+
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-6 right-6 bg-gray-900 text-white px-5 py-3 rounded-xl shadow-lg z-50 text-sm font-medium flex items-center gap-2';
+            toast.innerHTML = `<i class="fas fa-check-circle text-brand-400"></i> ${msg}`;
+            document.body.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; }, 2000);
+            setTimeout(() => toast.remove(), 2300);
+        }
+
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) { nav.classList.add('nav-scrolled'); }
+            else { nav.classList.remove('nav-scrolled'); }
+        });
+
+        renderProducts();
+    </script>
+</body>
+</html>
